@@ -32,6 +32,7 @@ The plan was reviewed by two independent models (Fable 5.2, Sol 6.2) against the
 
 - 2026-12-01, Phase 0 done: bench work parked (f6b8c92), Oriv changelog fixed (987532f), baseline recorded (`baseline.md`).
 - 2026-12-01, Phase 1: org `orivdev` created; oriv.dev moved to `orivdev/oriv.dev` (every file byte-identical, no downtime; links updated in its PR #1); repos transferred to `orivdev/pulse` and `orivdev/browser`; all 7 feed downloads verified through redirects; Pulse updated (e9fa49f); browser PR #20 removes `site/` and repoints its release script.
+- 2026-12-01, Phase 2: OrivKit 0.1.0 tagged (tags protected by a ruleset). Pulse uses it (f141d71, release.sh refuses an unpinned kit); browser PR #21. Screenshots: no differences beyond run-to-run noise (checked against a second capture of unchanged `main`). Found, pre-existing: Debug builds of Pulse share the Release history database (`~/Library/Application Support/Oriv Pulse`); fix before Pulse 1.1.
 
 ## Known constraints
 
