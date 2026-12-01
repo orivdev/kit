@@ -7,7 +7,8 @@ Status: `0.x`, being set up. See [docs/migration.md](docs/migration.md) for the 
 | Part | What it is | Used by |
 | --- | --- | --- |
 | `OrivDesign` (Swift, macOS 26 + iOS 26) | The shared design scale: `OrivSpacing`, `OrivRadius`, `OrivType`, `OrivOutline` | Browser (Mac, iPhone), Pulse |
-| `tools/update-appcast.py` | Adds a release to an app's Sparkle feed; prints a version's changelog section | Release scripts of both apps |
+| `tools/release-mac.sh` | The Developer ID release: archive, export, verify (signature, Hardened Runtime, entitlement policy, feed, version, architectures, pinned kit), notarize, DMG, Sparkle feed entry, GitHub release. Each app supplies `Config/release.env` | Both apps, through their `scripts/release*.sh` |
+| `tools/update-appcast.py` | Adds a release to an app's Sparkle feed; prints a version's changelog section | `release-mac.sh` |
 | `spec/web-processes.md` | The file Oriv Browser shares with Oriv Pulse, with a golden example both repos test against | Browser (writer), Pulse (reader) |
 
 Add it with Swift Package Manager, pinned to an exact version:

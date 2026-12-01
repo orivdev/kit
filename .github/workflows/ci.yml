@@ -18,4 +18,4 @@ jobs:
       - name: Build for iOS Simulator
         run: xcodebuild -scheme OrivKit -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios build -quiet
       - name: Tool tests
-        run: python3 -I tools/tests/test_update_appcast.py
+        run: python3 -I -m unittest discover -s tools/tests -p 'test_*.py'
