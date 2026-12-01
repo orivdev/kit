@@ -26,12 +26,13 @@
 #   ENTITLEMENTS        "none" (no entitlements at all) or "sandbox-icloud" (App Sandbox on and
 #                       production iCloud). get-task-allow is refused either way.
 #   KIT_MANIFESTS       array of files that may reference orivdev/kit; each must pin an exact version
+#   CHANGELOG           changelog whose "## <version>" section becomes the release notes, both in
+#                       the update window (embedded in the feed) and on the GitHub release
 # Optional:
 #   ARCHIVE_ARGS        array of extra xcodebuild archive arguments
 #   EXPORT_ARGS         array of extra xcodebuild -exportArchive arguments
 #   PREPARE             command run first, e.g. "xcodegen generate && (cd Packages/X && swift test)"
 #   PRERELEASE=1        publish as a GitHub prerelease
-#   CHANGELOG           changelog whose "## <version>" section becomes the release notes
 #   RELEASE_TITLE       GitHub release title with {version} (default "<APP_NAME> {version}")
 #   NEXT_STEPS          extra instructions printed after publishing
 set -euo pipefail
@@ -40,10 +41,10 @@ config="${1:?usage: release-mac.sh <config> [--verify-only | --publish]}"
 mode="${2:-}"
 [[ -z "$mode" || "$mode" == --verify-only || "$mode" == --publish ]] || { echo "Unknown option $mode" >&2; exit 2; }
 tools="$(cd "$(dirname "$0")" && pwd)"
-ARCHIVE_ARGS=(); EXPORT_ARGS=(); PREPARE=""; PRERELEASE=0; CHANGELOG=""; RELEASE_TITLE=""; NEXT_STEPS=""
+ARCHIVE_ARGS=(); EXPORT_ARGS=(); PREPARE=""; PRERELEASE=0; RELEASE_TITLE=""; NEXT_STEPS=""
 # shellcheck source=/dev/null
 source "$config"
-for name in APP_NAME APP_BUNDLE PROJECT SCHEME CONFIGURATION EXPORT_OPTIONS DMG_NAME FEED_URL FEED_LINK FEED_FILE RELEASES_REPO ENTITLEMENTS; do
+for name in APP_NAME APP_BUNDLE PROJECT SCHEME CONFIGURATION EXPORT_OPTIONS DMG_NAME FEED_URL FEED_LINK FEED_FILE RELEASES_REPO ENTITLEMENTS CHANGELOG; do
   [[ -n "${!name:-}" ]] || { echo "$config doesn't set $name." >&2; exit 2; }
 done
 declare -p KIT_MANIFESTS >/dev/null 2>&1 || { echo "$config doesn't set KIT_MANIFESTS." >&2; exit 2; }
@@ -56,6 +57,9 @@ version=$(field MARKETING_VERSION)
 build=$(field CURRENT_PROJECT_VERSION)
 [[ "$version" =~ ^[0-9]+(\.[0-9]+){1,2}$ && "$build" =~ ^[0-9]+$ ]] || { echo "Couldn't read the version from project.yml." >&2; exit 1; }
 tag="v$version"
+[[ -f "$CHANGELOG" ]] || { echo "No changelog at $CHANGELOG." >&2; exit 1; }
+python3 -I "$tools/update-appcast.py" --changelog "$CHANGELOG" --version "$version" > /dev/null \
+  || { echo "Add a \"## $version\" section to $CHANGELOG first; it becomes the release notes." >&2; exit 1; }
 dmg_name="${DMG_NAME//\{version\}/$version}"
 log() { printf '\n== %s\n' "$*"; }
 
@@ -177,15 +181,16 @@ log "Sign the update for Sparkle and add it to the feed"
 signature=$("$derived/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update" "$dmg")
 python3 -I "$tools/update-appcast.py" --appcast "$FEED_FILE" --app-name "$APP_NAME" --link "$FEED_LINK" \
   --version "$version" --build "$build" --url "https://github.com/$RELEASES_REPO/releases/download/$tag/$dmg_name" \
-  --notes "https://github.com/$RELEASES_REPO/releases/tag/$tag" --signature "$signature"
+  --signature "$signature" --notes-from "$CHANGELOG" \
+  --notes-base "https://github.com/$RELEASES_REPO/blob/$tag/$(dirname "$CHANGELOG")/" \
+  --history "https://github.com/$RELEASES_REPO/releases/tag/$tag"
 
 echo
 echo "Ready: $dmg"
 echo "       $FEED_FILE now lists $version ($build)."
 if [[ "$mode" == --publish ]]; then
   log "Publish GitHub release $tag"
-  notes="$APP_NAME $version"
-  [[ -n "$CHANGELOG" ]] && notes=$(python3 -I "$tools/update-appcast.py" --changelog "$CHANGELOG" --version "$version")
+  notes=$(python3 -I "$tools/update-appcast.py" --changelog "$CHANGELOG" --version "$version")
   git tag "$tag" && git push origin "$tag"
   default_title="$APP_NAME {version}"
   title="${RELEASE_TITLE:-$default_title}"

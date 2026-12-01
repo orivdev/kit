@@ -1,4 +1,4 @@
-"""The release script's checks that run before any signing: config, version, clean checkout, kit pin."""
+"""The release script's checks that run before any signing: config, version, changelog, clean checkout, kit pin."""
 import os
 import subprocess
 import tempfile
@@ -19,6 +19,7 @@ FEED_FILE=appcast.xml
 RELEASES_REPO=orivdev/test
 ENTITLEMENTS=none
 KIT_MANIFESTS=(Package.swift)
+CHANGELOG=CHANGELOG.md
 """
 
 
@@ -26,6 +27,7 @@ class ReleaseChecks(unittest.TestCase):
     def run_script(self, files, *arguments, team="TEAMID1234"):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
+            files = {"CHANGELOG.md": "# Changelog\n\n## 1.2.0\n\n- A change.\n", **files}
             for name, text in files.items():
                 (root / name).write_text(text)
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
@@ -60,6 +62,11 @@ class ReleaseChecks(unittest.TestCase):
         result = self.run_script({"release.env": CONFIG, "project.yml": self.project(version="beta"), "Package.swift": ""},
                                  "--verify-only")
         self.assertIn("Couldn't read the version", result.stderr)
+
+    def test_needs_release_notes_for_the_version(self):
+        result = self.run_script({"release.env": CONFIG, "project.yml": self.project(version="1.3.0"), "Package.swift": ""},
+                                 "--verify-only")
+        self.assertIn('Add a "## 1.3.0" section to CHANGELOG.md', result.stderr)
 
     def test_refuses_a_local_kit(self):
         manifest = '.package(path: "../../../OrivKit"),\n.product(name: "OrivDesign", package: "OrivKit")\n'

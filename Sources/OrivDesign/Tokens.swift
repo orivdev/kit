@@ -2,7 +2,7 @@ import SwiftUI
 
 // The Oriv design scale shared by every Oriv app. Values here were identical in Oriv Browser
 // and Oriv Pulse when they moved into the kit (see docs/baseline.md). Anything only one app
-// uses (layout sizes, colours, motion, materials) stays in that app.
+// uses (layout sizes, colours, materials) stays in that app.
 
 /// Spacing between and around elements, in points.
 public enum OrivSpacing {
@@ -59,4 +59,18 @@ public enum OrivOutline {
     public static let enhanced: CGFloat = 1.5
     public static let focus: CGFloat = 2
     public static let focusInset: CGFloat = 4
+}
+
+/// Animation timings. Oriv Browser's values; Oriv Pulse moved to them in 1.1.
+public enum OrivMotion {
+    /// Small state changes, such as a hover or a selection.
+    public static let quick = Animation.easeOut(duration: 0.10)
+    /// Something appearing, disappearing or changing size.
+    public static let standard = Animation.easeInOut(duration: 0.20)
+    /// Moving between places, or a panel or notice sliding in.
+    public static let navigate = Animation.spring(response: 0.38, dampingFraction: 0.9)
+    /// What replaces movement when Reduce Motion is on: a short cross-fade.
+    public static let reduced = Animation.easeInOut(duration: 0.18)
+
+    public static func navigation(reduceMotion: Bool) -> Animation { reduceMotion ? reduced : navigate }
 }
