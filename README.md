@@ -18,7 +18,7 @@ Add it with Swift Package Manager, pinned to an exact version:
 packages:
   OrivKit:
     url: https://github.com/orivdev/kit
-    exactVersion: 0.3.0
+    exactVersion: 0.4.0
 ```
 
 ## What belongs here
