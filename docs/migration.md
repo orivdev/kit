@@ -33,6 +33,7 @@ The plan was reviewed by two independent models (Fable 5.2, Sol 6.2) against the
 - 2026-12-01, Phase 0 done: bench work parked (f6b8c92), Oriv changelog fixed (987532f), baseline recorded (`baseline.md`).
 - 2026-12-01, Phase 1: org `orivdev` created; oriv.dev moved to `orivdev/oriv.dev` (every file byte-identical, no downtime; links updated in its PR #1); repos transferred to `orivdev/pulse` and `orivdev/browser`; all 7 feed downloads verified through redirects; Pulse updated (e9fa49f); browser PR #20 removes `site/` and repoints its release script.
 - 2026-12-01, Phase 2: OrivKit 0.1.0 tagged (tags protected by a ruleset). Pulse uses it (f141d71, release.sh refuses an unpinned kit); browser PR #21. Screenshots: no differences beyond run-to-run noise (checked against a second capture of unchanged `main`). Found, pre-existing: Debug builds of Pulse share the Release history database (`~/Library/Application Support/Oriv Pulse`); fix before Pulse 1.1.
+- 2026-12-01, Phase 3: OrivKit 0.2.0 tagged with `tools/release-mac.sh` (one release script, per-app `Config/release.env`, `--verify-only`, checks the union of both apps' plus version, architectures, get-task-allow and an exact kit pin). Both apps pass `--verify-only` through their own wrappers; each entitlement policy rejects the other app's build. Pulse moved (a8eace5) and the Debug history bug is fixed (02ce201); browser PR #22.
 
 ## Known constraints
 
