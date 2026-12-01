@@ -18,6 +18,15 @@ import Testing
         #expect([OrivOutline.hairline, OrivOutline.enhanced, OrivOutline.focus, OrivOutline.focusInset] == [0.5, 1.5, 2, 4])
     }
 
+    @Test func motion() {
+        #expect(OrivMotion.quick == .easeOut(duration: 0.10))
+        #expect(OrivMotion.standard == .easeInOut(duration: 0.20))
+        #expect(OrivMotion.navigate == .spring(response: 0.38, dampingFraction: 0.9))
+        #expect(OrivMotion.reduced == .easeInOut(duration: 0.18))
+        #expect(OrivMotion.navigation(reduceMotion: true) == OrivMotion.reduced)
+        #expect(OrivMotion.navigation(reduceMotion: false) == OrivMotion.navigate)
+    }
+
     #if os(macOS)
     @Test func macType() {
         #expect(OrivType.body == .system(size: 13))
