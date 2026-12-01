@@ -1,0 +1,36 @@
+# OrivKit migration
+
+Feature work on Oriv Browser and Oriv Pulse is paused while their shared code moves into OrivKit. Started 2026-12-01, time-boxed to two weeks. The pause ends when both apps ship a release built on a tagged OrivKit.
+
+The plan was reviewed by two independent models (Fable 5.2, Sol 6.2) against the code; this is the revised version.
+
+## Rules during the pause
+
+- No features in either app. Security or crash fixes only, released from the last release tag.
+- Every phase aims for no visible or behavioural change. Any difference found is listed and approved before it ships.
+- Apps always reference a pinned, tagged OrivKit version in `project.yml`. Local kit work uses a git-ignored workspace override, and release scripts refuse an unpinned kit.
+- Only code both apps use today goes in the kit. Kit versions stay `0.x` until a third app depends on it.
+
+## Phases
+
+| Phase | Work | Done when |
+| --- | --- | --- |
+| 0. Prepare | Park in-flight work, fix the Oriv changelog, record the baseline (tests, screenshots, token comparison, own CPU and memory). | `baseline.md` complete |
+| 1. Home | Create the `orivdev` org and verify oriv.dev for it. Move the website to `orivdev/oriv.dev` first, then transfer both app repos. Publish this repo as `orivdev/kit`. | Both feeds byte-identical, every enclosure URL resolves, an installed copy still updates |
+| 2. Kit 0.1.0 | `OrivDesign` with the shared tokens only (browser names; Pulse keeps its names as aliases), the appcast generator, and the inter-app file spec with a golden fixture each repo tests against. | Zero-pixel screenshot diff on Mac and iPhone; generator reproduces today's feeds exactly |
+| 3. Release script | Shared release steps with per-app policy (entitlements: sandbox required for the browser, none for Pulse) and per-app config. | Dry run reproduces today's release checks for both apps |
+| 4. Release | Pulse 1.1, a few days' soak, then Oriv 0.30.5 (which ships Pulse site names). The pause ends. | Both update from the previous version through the real feeds; cost matches baseline |
+| Later | Quality checks and CI for Pulse; shared updater, proven by a kit-built version updating to the next through a staging HTTPS feed; About and acknowledgements with the next app. | — |
+
+## Decisions (2026-12-01)
+
+- Create the org now, so the kit's URL is under it from the start. Move the website before the browser repo, because GitHub redirects repositories but not Pages sites.
+- The user's in-progress benchmark work was committed as-is and pushed to `bench/phase0-measurement` (f6b8c92), not merged.
+- Tokens keep each app's exact values during the move. Afterwards, one listed change moves Pulse's motion timings to the browser's.
+
+## Known constraints
+
+- The browser commits its Xcode project and `Package.resolved`; Pulse generates its project and ignores it, so Pulse must start committing `Package.resolved`.
+- Sparkle is pinned to 2.10.1 in both apps. The iPhone app must never link it.
+- Bundle IDs, signing identity (team H8MS56JU2Z), Sparkle keys, feed URLs and the browser's iCloud container never change.
+- Never create a repo at an old name (`santhoshbalaji/Oriv`, `santhoshbalaji/oriv-pulse`, `santhoshbalaji/oriv-pulse-releases`): that breaks the redirects existing feed entries rely on.
