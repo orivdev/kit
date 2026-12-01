@@ -28,6 +28,11 @@ The plan was reviewed by two independent models (Fable 5.2, Sol 6.2) against the
 - The user's in-progress benchmark work was committed as-is and pushed to `bench/phase0-measurement` (f6b8c92), not merged.
 - Tokens keep each app's exact values during the move. Afterwards, one listed change moves Pulse's motion timings to the browser's.
 
+## Progress
+
+- 2026-12-01, Phase 0 done: bench work parked (f6b8c92), Oriv changelog fixed (987532f), baseline recorded (`baseline.md`).
+- 2026-12-01, Phase 1: org `orivdev` created; oriv.dev moved to `orivdev/oriv.dev` (every file byte-identical, no downtime; links updated in its PR #1); repos transferred to `orivdev/pulse` and `orivdev/browser`; all 7 feed downloads verified through redirects; Pulse updated (e9fa49f); browser PR #20 removes `site/` and repoints its release script.
+
 ## Known constraints
 
 - The browser commits its Xcode project and `Package.resolved`; Pulse generates its project and ignores it, so Pulse must start committing `Package.resolved`.
