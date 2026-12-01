@@ -1,0 +1,21 @@
+name: Kit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Swift tests (macOS)
+        run: swift test
+      - name: Build for iOS Simulator
+        run: xcodebuild -scheme OrivKit -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios build -quiet
+      - name: Tool tests
+        run: python3 -I tools/tests/test_update_appcast.py

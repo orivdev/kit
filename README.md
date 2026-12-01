@@ -2,7 +2,23 @@
 
 Shared code and tooling for [Oriv](https://oriv.dev) apps: Oriv Browser ([orivdev/browser](https://github.com/orivdev/browser)) and Oriv Pulse ([orivdev/pulse](https://github.com/orivdev/pulse)).
 
-Status: being set up. See [docs/migration.md](docs/migration.md) for the plan and [docs/baseline.md](docs/baseline.md) for the before-state.
+Status: `0.x`, being set up. See [docs/migration.md](docs/migration.md) for the plan and [docs/baseline.md](docs/baseline.md) for the before-state.
+
+| Part | What it is | Used by |
+| --- | --- | --- |
+| `OrivDesign` (Swift, macOS 26 + iOS 26) | The shared design scale: `OrivSpacing`, `OrivRadius`, `OrivType`, `OrivOutline` | Browser (Mac, iPhone), Pulse |
+| `tools/update-appcast.py` | Adds a release to an app's Sparkle feed; prints a version's changelog section | Release scripts of both apps |
+| `spec/web-processes.md` | The file Oriv Browser shares with Oriv Pulse, with a golden example both repos test against | Browser (writer), Pulse (reader) |
+
+Add it with Swift Package Manager, pinned to an exact version:
+
+```yaml
+# XcodeGen project.yml
+packages:
+  OrivKit:
+    url: https://github.com/orivdev/kit
+    exactVersion: 0.1.0
+```
 
 ## What belongs here
 
