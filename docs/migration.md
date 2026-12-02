@@ -36,6 +36,8 @@ The plan was reviewed by two independent models (Fable 5.2, Sol 6.2) against the
 - 2026-12-01, Phase 3: OrivKit 0.2.0 tagged with `tools/release-mac.sh` (one release script, per-app `Config/release.env`, `--verify-only`, checks the union of both apps' plus version, architectures, get-task-allow and an exact kit pin). Both apps pass `--verify-only` through their own wrappers; each entitlement policy rejects the other app's build. Pulse moved (a8eace5) and the Debug history bug is fixed (02ce201); browser PR #22.
 - 2026-12-01, Phase 4 prep: OrivKit 0.4.0 adds `OrivMotion` (the browser's timings; Pulse moves to them, the listed change) and puts each version's changelog section in the feed, so Sparkle's update window shows the notes instead of loading the GitHub release page. The changelog is now required by the release script. (Tag 0.3.0 was pushed by mistake before this merged; it has the same code as 0.2.0 and nothing uses it. Tags are protected, so it stays.)
 
+- 2026-12-02, Phase 4: Oriv Pulse 1.1.0 (build 3) and Oriv 0.30.5 (build 56) released on OrivKit 0.4.0 through the shared release script; both feeds live with release notes embedded (oriv.dev PRs #2, #3). Cost: not re-measured (the release Mac was under heavy load); the only runtime change since 0.30.4 is event-driven site sharing that does nothing unless Pulse runs. The pause ends once both updates are confirmed on the user's Mac.
+
 ## Known constraints
 
 - The browser commits its Xcode project and `Package.resolved`; Pulse generates its project and ignores it, so Pulse must start committing `Package.resolved`.
